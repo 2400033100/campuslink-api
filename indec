@@ -1,0 +1,38 @@
+import express, { Application, Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import authRoutes from './routes/auth.routes';
+import repoRoutes from './routes/repo.routes';
+import issueRoutes from './routes/issue.routes';
+
+const app: Application = express();
+const PORT = process.env.PORT || 3000;
+
+// Global Middleware
+app.use(helmet()); // Security headers
+app.use(cors()); // Cross-Origin Resource Sharing
+app.use(express.json()); // Parse JSON payloads
+
+// Health Check
+app.get('/api/health', (req: Request, res: Response) => {
+  res.status(200).json({ status: 'OK', message: 'GitHub Clone API is running.' });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/repos', repoRoutes);
+app.use('/api/issues', issueRoutes);
+
+// Global Error Handler
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error(err.stack);
+  res.status(500).json({
+    success: false,
+    message: 'Internal Server Error',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
